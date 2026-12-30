@@ -10,18 +10,22 @@
   <br/><br/>
 </p>
 
-Official Visual Studio Code extension for **PPHLX**. Provides native language support, syntax highlighting, bracket matching, and auto-completion for `.pphx` template files.
+Official Visual Studio Code extension for **PPHLX**. Provides native language support, syntax highlighting, bracket matching, diagnostics, and auto-completion for `.pphx` and `.mdhx` files.
 
 ---
 
 ## Features
 
-This extension provides a rich editing experience for PPHLX templates, including:
+This extension provides a rich editing experience for PPHLX templates and docs, including:
 
 ### 🎨 Syntax Highlighting
 *   **Brace-Pipe Scopes**: Full context-aware highlighting for logical statements `{| ... |}` and echo values `{|= ... |}`.
 *   **Embedded Languages**: Seamless color-coding token injection for HTML5, PHP, CSS, and client-side JavaScript.
 *   **Directive Recognition**: Highlights custom imports like `@import Layout from '...'` natively.
+
+### 📘 `.mdhx` (PPHLX Markdown) Support
+*   **Hybrid Docs Authoring**: Dedicated `source.mdhx` grammar combining YAML frontmatter, Markdown, `:::directive[Title]` callout containers, fenced code blocks (with `title` and `{1,3-4}` highlight meta), `@import`, PascalCase `.pphx` components, and brace-pipe PHP tags.
+*   **Smart Editor Intelligence**: Clickable frontmatter `layout:` links, frontmatter-aware `@import` insertion, `Ctrl+Click` navigation, component hover/autocomplete, and automatic masking of code examples so docs never show false `UnresolvedComponentToken` errors.
 
 ### ✍️ Intelligent Editing & Auto-Closing Pairs
 *   **Brace-Pipe Auto-Close**: Type `{|` or `{|=` and the editor will automatically insert the matching closing delimiter ` |}` and center your cursor.

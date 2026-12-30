@@ -5,6 +5,17 @@ All notable changes to the PPHLX Visual Studio Code extension will be documented
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.4] - 2026-12-30
+
+### Added
+- **Dedicated `.mdhx` Language Support (PPHLX Markdown)**: Registered `.mdhx` (`source.mdhx`) with PPHLX file tree icon branding, `mdhx-language-configuration.json` (auto-closing pairs for `{|`, `{|=`, ```` ``` ````, `` ` ``, Markdown markers, and folding rules for `:::`, code fences, and PascalCase component blocks).
+- **Rich `.mdhx` TextMate Grammar (`syntaxes/mdhx.tmLanguage.json`)**: Highlights YAML frontmatter (`source.yaml`), fenced code blocks (`pphx`, `mdhx`, `php`, `js`, `ts`, `html`, `css`, `json`, `yaml`, `shell` + `title="..."` and `{1,3-4}` highlight metadata), `:::directive[Title]` callout containers, `<style>` / `<script>`, Markdown headings/lists/task checkboxes/blockquotes/tables/emphasis/links/images, plus reused `text.html.pphx` `@import`, component tag, and brace-pipe PHP scopes.
+- **Full Editor Intelligence for `.mdhx`**: Enabled document links, `Ctrl+Click` Go to Definition, hover previews, `<` component autocomplete/auto-import, `@import` snippet completion, diagnostics, and Quick Fix actions across both `pphx` and `mdhx`.
+- **Clickable Frontmatter `layout:` Links & Frontmatter-Aware Auto-Import**: `layout:` paths inside `.mdhx` YAML frontmatter are clickable links, and auto-import inserts `@import` statements immediately after the closing `---` frontmatter fence.
+- **Code Example Masking (`maskMdhxExamples`)**: Masks YAML frontmatter, fenced code blocks, and inline code spans while preserving exact line/column offsets so example PPHLX syntax inside `.mdhx` never triggers false `UnresolvedComponentToken` errors.
+
+---
+
 ## [1.1.3] - 2026-09-17
 
 ### Fixed

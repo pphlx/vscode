@@ -2,7 +2,7 @@
   "name": "pphlx",
   "displayName": "PPHLX",
   "description": "Rich editing experience for PPHLX templates, bringing syntax highlighting, component autocomplete, and language support.",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "publisher": "pphlx",
   "author": "PPHLX",
   "license": "MIT",
@@ -25,7 +25,8 @@
     "workspace"
   ],
   "activationEvents": [
-    "onLanguage:pphx"
+    "onLanguage:pphx",
+    "onLanguage:mdhx"
   ],
   "categories": [
     "Programming Languages"
@@ -34,6 +35,8 @@
     "php",
     "pphlx",
     "pphx",
+    "mdhx",
+    "markdown",
     "syntax",
     "template"
   ],
@@ -49,6 +52,22 @@
           ".pphx"
         ],
         "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./logo/file-icon.svg",
+          "dark": "./logo/file-icon.svg"
+        }
+      },
+      {
+        "id": "mdhx",
+        "aliases": [
+          "MDHX",
+          "PPHLX Markdown",
+          "mdhx"
+        ],
+        "extensions": [
+          ".mdhx"
+        ],
+        "configuration": "./mdhx-language-configuration.json",
         "icon": {
           "light": "./logo/file-icon.svg",
           "dark": "./logo/file-icon.svg"
@@ -74,6 +93,23 @@
         "language": "pphx",
         "scopeName": "text.html.pphx",
         "path": "./syntaxes/pphlx.tmLanguage.json"
+      },
+      {
+        "language": "mdhx",
+        "scopeName": "source.mdhx",
+        "path": "./syntaxes/mdhx.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.frontmatter.mdhx": "yaml",
+          "meta.embedded.block.pphx": "pphx",
+          "meta.embedded.block.php": "php",
+          "meta.embedded.block.javascript": "javascript",
+          "meta.embedded.block.typescript": "typescript",
+          "meta.embedded.block.html": "html",
+          "meta.embedded.block.css": "css",
+          "meta.embedded.block.json": "json",
+          "meta.embedded.block.yaml": "yaml",
+          "meta.embedded.block.shell": "shellscript"
+        }
       },
       {
         "language": "php",
