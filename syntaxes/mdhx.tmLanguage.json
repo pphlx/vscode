@@ -1,0 +1,475 @@
+{
+  "name": "MDHX (PPHLX Markdown)",
+  "scopeName": "source.mdhx",
+  "fileTypes": [
+    "mdhx"
+  ],
+  "patterns": [
+    {
+      "include": "#frontmatter"
+    },
+    {
+      "include": "#block-patterns"
+    }
+  ],
+  "repository": {
+    "frontmatter": {
+      "begin": "\\A(---)\\s*$",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.frontmatter.begin.mdhx"
+        }
+      },
+      "end": "^(---)\\s*$",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.frontmatter.end.mdhx"
+        }
+      },
+      "name": "meta.embedded.block.frontmatter.mdhx",
+      "contentName": "source.yaml",
+      "patterns": [
+        {
+          "include": "source.yaml"
+        }
+      ]
+    },
+    "block-patterns": {
+      "patterns": [
+        {
+          "include": "#fenced-code-pphx"
+        },
+        {
+          "include": "#fenced-code-php"
+        },
+        {
+          "include": "#fenced-code-js"
+        },
+        {
+          "include": "#fenced-code-ts"
+        },
+        {
+          "include": "#fenced-code-html"
+        },
+        {
+          "include": "#fenced-code-css"
+        },
+        {
+          "include": "#fenced-code-json"
+        },
+        {
+          "include": "#fenced-code-yaml"
+        },
+        {
+          "include": "#fenced-code-shell"
+        },
+        {
+          "include": "#fenced-code-generic"
+        },
+        {
+          "include": "#directive-container"
+        },
+        {
+          "include": "text.html.pphx#import-directive"
+        },
+        {
+          "include": "#style-block"
+        },
+        {
+          "include": "#script-block"
+        },
+        {
+          "include": "#heading"
+        },
+        {
+          "include": "#hrule"
+        },
+        {
+          "include": "#blockquote"
+        },
+        {
+          "include": "#task-list"
+        },
+        {
+          "include": "#list-item"
+        },
+        {
+          "include": "#table-separator"
+        },
+        {
+          "include": "text.html.pphx#component-tag"
+        },
+        {
+          "include": "text.html.pphx#php-tag"
+        },
+        {
+          "include": "#html-comment"
+        },
+        {
+          "include": "#inline-patterns"
+        }
+      ]
+    },
+    "fenced-code-pphx": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(pphx|mdhx)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.pphx",
+      "patterns": [
+        { "include": "text.html.pphx" }
+      ]
+    },
+    "fenced-code-php": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(php)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.php",
+      "patterns": [
+        { "include": "source.php" }
+      ]
+    },
+    "fenced-code-js": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(js|javascript|jsx|mjs|cjs)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.javascript",
+      "patterns": [
+        { "include": "source.js" }
+      ]
+    },
+    "fenced-code-ts": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(ts|typescript|tsx)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.typescript",
+      "patterns": [
+        { "include": "source.ts" }
+      ]
+    },
+    "fenced-code-html": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(html|htm|xml|svg)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.html",
+      "patterns": [
+        { "include": "text.html.basic" }
+      ]
+    },
+    "fenced-code-css": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(css|scss|less)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.css",
+      "patterns": [
+        { "include": "source.css" }
+      ]
+    },
+    "fenced-code-json": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(json|jsonc)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.json",
+      "patterns": [
+        { "include": "source.json" }
+      ]
+    },
+    "fenced-code-yaml": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(yaml|yml)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.yaml",
+      "patterns": [
+        { "include": "source.yaml" }
+      ]
+    },
+    "fenced-code-shell": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*(bash|sh|shell|zsh|powershell|ps1)(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown meta.embedded.block.shell",
+      "patterns": [
+        { "include": "source.shell" }
+      ]
+    },
+    "fenced-code-generic": {
+      "begin": "^(\\s*)(`{3,}|~{3,})\\s*([^\\s`~]+)?(.*)$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.markdown" },
+        "3": { "name": "fenced_code.block.language.markdown" },
+        "4": { "include": "#code-fence-meta" }
+      },
+      "end": "^\\s*\\2\\s*$",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown"
+    },
+    "code-fence-meta": {
+      "patterns": [
+        {
+          "match": "(title)(=)(?:\"([^\"]*)\"|'([^']*)'|([^\\s}]+))",
+          "captures": {
+            "1": { "name": "entity.other.attribute-name.mdhx" },
+            "2": { "name": "punctuation.separator.key-value.mdhx" },
+            "3": { "name": "string.quoted.double.mdhx" },
+            "4": { "name": "string.quoted.single.mdhx" },
+            "5": { "name": "string.unquoted.mdhx" }
+          }
+        },
+        {
+          "match": "\\{[0-9,\\s-]+\\}",
+          "name": "constant.numeric.highlight.mdhx"
+        }
+      ]
+    },
+    "directive-container": {
+      "begin": "^(\\s*)(:{3,})([a-zA-Z][a-zA-Z0-9_-]*)(?:(\\[)([^\\]]*)(\\]))?\\s*$",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.directive.begin.mdhx" },
+        "3": { "name": "keyword.control.directive.mdhx support.type.directive.mdhx" },
+        "4": { "name": "punctuation.definition.directive.title.begin.mdhx" },
+        "5": { "name": "entity.name.section.directive.title.mdhx" },
+        "6": { "name": "punctuation.definition.directive.title.end.mdhx" }
+      },
+      "end": "^\\s*(\\2)\\s*$",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.directive.end.mdhx" }
+      },
+      "name": "meta.directive.container.mdhx",
+      "patterns": [
+        { "include": "#block-patterns" }
+      ]
+    },
+    "style-block": {
+      "begin": "(<)(style)\\b([^>]*)(>)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.html" },
+        "2": { "name": "entity.name.tag.style.html" },
+        "3": { "include": "text.html.basic#attribute" },
+        "4": { "name": "punctuation.definition.tag.end.html" }
+      },
+      "end": "(</)(style)(>)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.html" },
+        "2": { "name": "entity.name.tag.style.html" },
+        "3": { "name": "punctuation.definition.tag.end.html" }
+      },
+      "contentName": "source.css",
+      "patterns": [
+        { "include": "source.css" }
+      ]
+    },
+    "script-block": {
+      "begin": "(<)(script)\\b([^>]*)(>)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.html" },
+        "2": { "name": "entity.name.tag.script.html" },
+        "3": { "include": "text.html.basic#attribute" },
+        "4": { "name": "punctuation.definition.tag.end.html" }
+      },
+      "end": "(</)(script)(>)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.html" },
+        "2": { "name": "entity.name.tag.script.html" },
+        "3": { "name": "punctuation.definition.tag.end.html" }
+      },
+      "contentName": "source.js",
+      "patterns": [
+        { "include": "source.js" }
+      ]
+    },
+    "heading": {
+      "begin": "^(\\s*)(#{1,6})(\\s+)",
+      "beginCaptures": {
+        "2": { "name": "punctuation.definition.heading.markdown" }
+      },
+      "end": "$",
+      "name": "markup.heading.markdown entity.name.section.markdown",
+      "patterns": [
+        { "include": "text.html.pphx#component-tag" },
+        { "include": "text.html.pphx#php-tag" },
+        { "include": "#inline-patterns" }
+      ]
+    },
+    "hrule": {
+      "match": "^\\s*(?:(\\*\\s*){3,}|(-\\s*){3,}|(_\\s*){3,})$",
+      "name": "meta.separator.markdown"
+    },
+    "blockquote": {
+      "begin": "^\\s*(>)\\s?",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.quote.begin.markdown" }
+      },
+      "end": "$",
+      "name": "markup.quote.markdown",
+      "patterns": [
+        { "include": "text.html.pphx#component-tag" },
+        { "include": "text.html.pphx#php-tag" },
+        { "include": "#inline-patterns" }
+      ]
+    },
+    "task-list": {
+      "match": "^(\\s*)([-*+])(\\s+)(\\[[ xX]\\])(?=\\s+)",
+      "captures": {
+        "2": { "name": "punctuation.definition.list.begin.markdown" },
+        "4": { "name": "constant.language.checkbox.mdhx" }
+      }
+    },
+    "list-item": {
+      "match": "^(\\s*)([-*+]|\\d+[.)])(?=\\s+)",
+      "captures": {
+        "2": { "name": "punctuation.definition.list.begin.markdown" }
+      }
+    },
+    "table-separator": {
+      "match": "^\\s*\\|?(?:\\s*:?-{3,}:?\\s*\\|)+\\s*:?-{3,}:?\\s*\\|?\\s*$",
+      "name": "punctuation.separator.table.markdown"
+    },
+    "html-comment": {
+      "begin": "<!--",
+      "end": "-->",
+      "name": "comment.block.html"
+    },
+    "inline-patterns": {
+      "patterns": [
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#image"
+        },
+        {
+          "include": "#link"
+        },
+        {
+          "include": "#autolink"
+        },
+        {
+          "include": "#bold"
+        },
+        {
+          "include": "#italic"
+        },
+        {
+          "include": "#strikethrough"
+        }
+      ]
+    },
+    "inline-code": {
+      "match": "(`+)([^`]+?)\\1",
+      "name": "markup.inline.raw.string.markdown",
+      "captures": {
+        "1": { "name": "punctuation.definition.raw.markdown" }
+      }
+    },
+    "image": {
+      "match": "(!\\[)([^\\]]*)(\\])(\\()([^)\\s]+)(?:\\s+(\"[^\"]*\"))?(\\))",
+      "captures": {
+        "1": { "name": "punctuation.definition.link.description.begin.markdown" },
+        "2": { "name": "string.other.link.description.markdown" },
+        "3": { "name": "punctuation.definition.link.description.end.markdown" },
+        "4": { "name": "punctuation.definition.metadata.markdown" },
+        "5": { "name": "markup.underline.link.image.markdown" },
+        "6": { "name": "string.other.link.description.title.markdown" },
+        "7": { "name": "punctuation.definition.metadata.markdown" }
+      }
+    },
+    "link": {
+      "match": "(\\[)([^\\]]+)(\\])(\\()([^)\\s]+)(?:\\s+(\"[^\"]*\"))?(\\))",
+      "captures": {
+        "1": { "name": "punctuation.definition.link.title.begin.markdown" },
+        "2": { "name": "string.other.link.title.markdown" },
+        "3": { "name": "punctuation.definition.link.title.end.markdown" },
+        "4": { "name": "punctuation.definition.metadata.markdown" },
+        "5": { "name": "markup.underline.link.markdown" },
+        "6": { "name": "string.other.link.description.title.markdown" },
+        "7": { "name": "punctuation.definition.metadata.markdown" }
+      }
+    },
+    "autolink": {
+      "match": "<(https?://[^>\\s]+)>",
+      "name": "markup.underline.link.markdown"
+    },
+    "bold": {
+      "match": "(\\*\\*|__)(?=\\S)(.+?)(?<=\\S)\\1",
+      "name": "markup.bold.markdown",
+      "captures": {
+        "1": { "name": "punctuation.definition.bold.markdown" }
+      }
+    },
+    "italic": {
+      "match": "(\\*)(?=\\S)([^*]+?)(?<=\\S)\\1|(?<![A-Za-z0-9_])(_)(?=\\S)([^_]+?)(?<=\\S)\\3(?![A-Za-z0-9_])",
+      "name": "markup.italic.markdown"
+    },
+    "strikethrough": {
+      "match": "(~~)(?=\\S)(.+?)(?<=\\S)\\1",
+      "name": "markup.strikethrough.markdown",
+      "captures": {
+        "1": { "name": "punctuation.definition.strikethrough.markdown" }
+      }
+    }
+  }
+}

@@ -98,17 +98,56 @@ function getCandidateRelativePath(document, compName) {
 	return `../components/${compName}.pphx`;
 }
 
+const PPHLX_LANGUAGES = [{ language: 'pphx' }, { language: 'mdhx' }];
+
+/**
+ * Returns the line index immediately after a leading YAML frontmatter block (0 if none).
+ */
+function getFrontmatterEndLine(document) {
+	const lines = document.getText().split(/\r?\n/);
+	if (lines.length === 0 || lines[0].trim() !== '---') {
+		return 0;
+	}
+	for (let i = 1; i < lines.length; i++) {
+		if (lines[i].trim() === '---') {
+			return i + 1;
+		}
+	}
+	return 0;
+}
+
+/**
+ * Masks YAML frontmatter, fenced code blocks, and inline code spans in .mdhx files
+ * while preserving exact string length and newlines so diagnostic offsets stay exact.
+ */
+function maskMdhxExamples(text) {
+	const maskKeepNewlines = (str) => str.replace(/[^\r\n]/g, ' ');
+	let masked = text;
+
+	// Mask leading YAML frontmatter block
+	masked = masked.replace(/^\ufeff?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, maskKeepNewlines);
+
+	// Mask fenced code blocks (``` or ~~~)
+	masked = masked.replace(/^([ \t]*)(`{3,}|~{3,})[^\r\n]*\r?\n[\s\S]*?\r?\n[ \t]*\2[ \t]*(?:\r?\n|$)/gm, maskKeepNewlines);
+
+	// Mask inline code spans
+	masked = masked.replace(/(`+)[^`\r\n]+?\1/g, maskKeepNewlines);
+
+	return masked;
+}
+
 /**
  * Determines the line position where a new @import should be inserted
  */
 function getImportInsertionPosition(document) {
 	const text = document.getText();
 	const lines = text.split(/\r?\n/);
-	let insertLine = 0;
-	for (let i = 0; i < lines.length; i++) {
+	const startLine = document.languageId === 'mdhx' ? getFrontmatterEndLine(document) : 0;
+	let insertLine = startLine;
+	for (let i = startLine; i < lines.length; i++) {
 		if (lines[i].trim().startsWith('@import')) {
 			insertLine = i + 1;
-		} else if (lines[i].trim() !== '' && insertLine > 0) {
+		} else if (lines[i].trim() !== '' && insertLine > startLine) {
 			break;
 		}
 	}
@@ -119,16 +158,17 @@ function getImportInsertionPosition(document) {
  * @param {vscode.ExtensionContext} context
  */
 function activate(context) {
-	// 1. Clickable Hyperlinks for @import paths (both single and double quotes)
+	// 1. Clickable Hyperlinks for @import paths (and layout: in .mdhx frontmatter)
 	context.subscriptions.push(
-		vscode.languages.registerDocumentLinkProvider({ language: 'pphx' }, {
+		vscode.languages.registerDocumentLinkProvider(PPHLX_LANGUAGES, {
 			provideDocumentLinks(document) {
 				const links = [];
 				const text = document.getText();
+				const scanText = document.languageId === 'mdhx' ? maskMdhxExamples(text) : text;
 				const importRegex = /@import\s+([A-Za-z0-9_]+)\s+from\s+['"]([^'"]+)['"]/g;
 				let match;
 
-				while ((match = importRegex.exec(text)) !== null) {
+				while ((match = importRegex.exec(scanText)) !== null) {
 					const relPath = match[2];
 					const relPathOffset = match.index + match[0].indexOf(relPath);
 					const startPos = document.positionAt(relPathOffset);
@@ -140,6 +180,28 @@ function activate(context) {
 					}
 				}
 
+				// Clickable layout: path inside .mdhx YAML frontmatter
+				if (document.languageId === 'mdhx') {
+					const fmEnd = getFrontmatterEndLine(document);
+					for (let lineIdx = 1; lineIdx < fmEnd; lineIdx++) {
+						const lineText = document.lineAt(lineIdx).text;
+						const layoutMatch = lineText.match(/^\s*layout\s*:\s*['"]?([^'"#\s]+)['"]?/);
+						if (layoutMatch && layoutMatch[1]) {
+							const layoutRef = layoutMatch[1];
+							const col = lineText.indexOf(layoutRef);
+							const targetPath = resolveImportPath(document, layoutRef) || resolveImportPath(document, layoutRef + '.pphx');
+							if (targetPath && col >= 0) {
+								links.push(
+									new vscode.DocumentLink(
+										new vscode.Range(new vscode.Position(lineIdx, col), new vscode.Position(lineIdx, col + layoutRef.length)),
+										vscode.Uri.file(targetPath)
+									)
+								);
+							}
+						}
+					}
+				}
+
 				return links;
 			}
 		})
@@ -147,7 +209,7 @@ function activate(context) {
 
 	// 2. Recursive Ctrl+Click "Go to Definition" for Component Tags & Imports
 	context.subscriptions.push(
-		vscode.languages.registerDefinitionProvider({ language: 'pphx' }, {
+		vscode.languages.registerDefinitionProvider(PPHLX_LANGUAGES, {
 			provideDefinition(document, position) {
 				const wordRange = document.getWordRangeAtPosition(position, /<\/?[A-Z][A-Za-z0-9_.]*/);
 				if (!wordRange) {
@@ -172,7 +234,7 @@ function activate(context) {
 
 	// 3. Hover Provider for PPHLX Components
 	context.subscriptions.push(
-		vscode.languages.registerHoverProvider({ language: 'pphx' }, {
+		vscode.languages.registerHoverProvider(PPHLX_LANGUAGES, {
 			provideHover(document, position) {
 				const wordRange = document.getWordRangeAtPosition(position, /<\/?[A-Z][A-Za-z0-9_.]*/);
 				if (!wordRange) {
@@ -202,7 +264,7 @@ function activate(context) {
 
 	// 4. Auto-Completion Provider for Components (Imported & Workspace Auto-Import)
 	context.subscriptions.push(
-		vscode.languages.registerCompletionItemProvider({ language: 'pphx' }, {
+		vscode.languages.registerCompletionItemProvider(PPHLX_LANGUAGES, {
 			provideCompletionItems(document, position) {
 				const linePrefix = document.lineAt(position).text.substring(0, position.character);
 				if (!linePrefix.endsWith('<')) {
@@ -273,7 +335,7 @@ function activate(context) {
 
 	// 5. Snippet / Directive Completion for @import
 	context.subscriptions.push(
-		vscode.languages.registerCompletionItemProvider({ language: 'pphx' }, {
+		vscode.languages.registerCompletionItemProvider(PPHLX_LANGUAGES, {
 			provideCompletionItems(document, position) {
 				const line = document.lineAt(position).text;
 				const linePrefix = line.substring(0, position.character);
@@ -295,22 +357,23 @@ function activate(context) {
 	context.subscriptions.push(diagnosticCollection);
 
 	function updateDiagnostics(document) {
-		if (document.languageId !== 'pphx') return;
+		if (document.languageId !== 'pphx' && document.languageId !== 'mdhx') return;
 		const diagnostics = [];
 		const text = document.getText();
+		const scanText = document.languageId === 'mdhx' ? maskMdhxExamples(text) : text;
 
 		// Collect all imported component names in document scope
 		const importedComponents = new Set();
 		const importRegex = /@import\s+([A-Za-z0-9_]+)\s+from\s+['"]([^'"]+)['"]/g;
 		let impMatch;
-		while ((impMatch = importRegex.exec(text)) !== null) {
+		while ((impMatch = importRegex.exec(scanText)) !== null) {
 			importedComponents.add(impMatch[1]);
 		}
 
 		// Find component tags (PascalCase e.g. <Head />, <Card>)
 		const componentTagRegex = /<([A-Z][A-Za-z0-9_]*)\b[^>]*\/?>/g;
 		let tagMatch;
-		while ((tagMatch = componentTagRegex.exec(text)) !== null) {
+		while ((tagMatch = componentTagRegex.exec(scanText)) !== null) {
 			const compName = tagMatch[1];
 			// Ignore standard HTML or non-custom tags
 			if (!importedComponents.has(compName)) {
@@ -344,7 +407,7 @@ function activate(context) {
 
 	// Register Quick Fix Code Action for Auto-Importing Unresolved Component Tokens
 	context.subscriptions.push(
-		vscode.languages.registerCodeActionsProvider({ language: 'pphx' }, {
+		vscode.languages.registerCodeActionsProvider(PPHLX_LANGUAGES, {
 			provideCodeActions(document, range, context) {
 				const actions = [];
 				for (const diagnostic of context.diagnostics) {
